@@ -14,6 +14,7 @@ class Index extends Component
     {
         $this->operations = Operation::all();
     }
+
     public function render()
     {
         return view('livewire.operations.index');

@@ -4,19 +4,18 @@ namespace Database\Seeders;
 
 use App\Models\Operation;
 use App\Models\Type;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 class OperationSeeder extends Seeder
 {
-    protected $codes = [
+    protected array $codes = [
         'C-Cotisé' => 'BA,BS,MA,PR,TT',
         'V-Vendu' => 'BA,BS,PI,PS',
         'R-Remboursé' => 'BA,BS,PI,PS,SA,FD',
         'AV-Avance' => 'BA,BS,PI,PS,SA,FD',
         'B-Beneficiaire' => 'MA,PR,TT',
-        ];
+    ];
 
     /**
      * Run the database seeds.

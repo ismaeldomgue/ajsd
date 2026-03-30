@@ -31,6 +31,16 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    public function comptes(): HasMany
+    {
+        return $this->hasMany(Compte::class, 'user_id');
+    }
+
+    public function prets(): HasMany
+    {
+        return $this->hasMany(Pret::class, 'user_id');
+    }
+
     /**
      * Get the attributes that should be cast.
      *
@@ -42,10 +52,5 @@ class User extends Authenticatable
             'password' => 'hashed',
             'parrain' => 'string',
         ];
-    }
-
-    public function comptes(): HasMany
-    {
-        return $this->hasMany(Compte::class, 'user_id');
     }
 }

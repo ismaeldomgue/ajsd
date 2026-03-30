@@ -2,9 +2,11 @@
 
 namespace Database\Seeders;
 
-use App\Models\{ Compte, Type, User };
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\{Compte, Type, User};
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+
+// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 
 class DatabaseSeeder extends Seeder
 {
@@ -20,21 +22,22 @@ class DatabaseSeeder extends Seeder
         // Creation des comptes
         foreach (User::all() as $user) {
 
-            foreach(Type::all() as $type) {
+            foreach (Type::all() as $type) {
                 Compte::create([
                     'user_id' => $user->id,
                     'type_id' => $type->id,
-                    'ncp' => $type->name . $user->id . '01',
+                    'ncp' => $type->name . str_pad($user->id, 2, '0', STR_PAD_LEFT) . '-01',
                     'statut' => rand(0, 1),
-                    'coti' => rand(-50000, 50000),
-                    'pret' => rand(-50000, 50000),
-                    'int' => rand(-5000, 5000),
-                    'sde' => rand(-50000, 50000),
+                    'coti' => 0,
+                    'sde' => 0,
                     'lib' => 'Compte ' . $type->lib . ' - ' . $user->name,
                 ]);
             }
 
         }
+
+        DB::table('configurations')->insert(['cle' => 'bs_taux_interet',        'valeur' => '10',    'lib' => 'Taux intérêt BS (%)']);
+        DB::table('configurations')->insert(['cle' => 'bs_plafond_eligibilite', 'valeur' => '50000', 'lib' => 'Plafond d\'éligibilité BS (avoirs min. du membre en FCFA)']);
         // User::factory(10)->create();
         //User::factory()->create(['name' => 'Test User', 'email' => 'test@example.com']);
     }

@@ -27,7 +27,7 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'telephone' => '6' . fake()->unique()->randomNumber(8),
             'cni' => fake()->unique()->randomNumber(8),
-            'password' => static::$password ??= Hash::make('password'),
+            'password' => static::$password ??= Hash::make('AJSD'),
             'remember_token' => Str::random(10),
         ];
     }

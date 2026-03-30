@@ -25,6 +25,7 @@ class UsersSearch extends Component
             //dd($this->users);
         }
     }
+
     public function render()
     {
         return view('livewire.users.users-search');

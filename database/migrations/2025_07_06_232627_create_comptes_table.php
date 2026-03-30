@@ -13,8 +13,6 @@ return new class extends Migration {
             $table->string('lib')->nullable();
             $table->boolean('statut')->default(true);
             $table->integer('coti')->default(0); // cotisé
-            $table->integer('pret')->default(0); // pret
-            $table->integer('int')->default(0); // Intéret
             $table->integer('sde')->default(0); // solde
             $table->foreignId('user_id');
             $table->foreignId('type_id');

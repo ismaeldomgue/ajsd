@@ -12,8 +12,9 @@ return new class extends Migration {
             $table->id();
             $table->string('lieu');
             $table->string('ordre');
-            $table->boolean('statut')->default(true);
-            $table->foreignIdFor(User::class); // president du jour user_id
+            $table->date('date_seance'); // Champ date ajouté
+            $table->boolean('statut')->default(false);
+            $table->foreignIdFor(User::class)->nullable(); // Membre accueillant
             $table->timestamps();
             $table->softDeletes();
         });

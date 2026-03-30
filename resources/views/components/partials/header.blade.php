@@ -1,8 +1,8 @@
 <!-- Page Header Start-->
-<div class="page-header">
+<div class="page-header close_icon">
     <div class="header-wrapper row m-0">
         <!-- Search Header Start-->
-        <livewire:users.users-search />
+        <livewire:users.users-search/>
         <!-- Search Header End-->
 
         <div class="header-logo-wrapper col-auto p-0">
@@ -39,7 +39,9 @@
 
                 <li>
                     <div class="mode">
-                        <svg><use href="{{ asset('assets/svg/icon-sprite.svg#moon') }}"></use></svg>
+                        <svg>
+                            <use href="{{ asset('assets/svg/icon-sprite.svg#moon') }}"></use>
+                        </svg>
                     </div>
                 </li>
 

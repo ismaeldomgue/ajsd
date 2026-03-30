@@ -1,18 +1,28 @@
-<!-- Container-fluid starts-->
-<div class="container-fluid">
-    <div class="edit-profile">
-        <div class="row">
-
-            <div class="col-xl-12">
-                <form class="card" wire:submit="register">
+<!-- Start modal Modification membre -->
+<div wire:ignore.self class="modal fade" id="edituser-{{ $user->id }}" tabindex="-1" role="dialog"
+     aria-labelledby="edituser-{{ $user->id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <form wire:submit.prevent="update({{ $user->id }})">
                     @csrf
                     <div class="card-header">
-                        <h4 class="card-title mb-0">Modification de {{ $name }}</h4>
+                        <h4 class="card-title mb-0">Modification de {{ $user->name }}</h4>
                     </div>
                     <div class="card-body">
-                        <div class="row">
 
-                            <div class="col-sm-6 col-md-8">
+                        @if ($errors->any())
+                            <div class="alert alert-danger">
+                                <ul class="mb-0">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+
+                        <div class="row">
+                            <div class="col-sm-12 col-md-12">
                                 <div class="mb-3">
                                     <label for="name" class="form-label">Nom & prénom *</label>
                                     <input class="form-control @error('name') is-invalid @enderror" autofocus
@@ -23,21 +33,23 @@
                                 </div>
                             </div>
 
-                            <div class="col-sm-6 col-md-4">
+                            <div class="col-sm-12 col-md-12">
                                 <div class="mb-3">
-                                    <label for="parrain" class="form-label">Parrain ?</label>
+                                    <label for="parrain" class="form-label"> Parrain ? </label>
                                     <select class="form-control btn-square @error('parrain') is-invalid @enderror"
                                             wire:model="parrain" name="parrain" id="parrain" aria-describedby="parrain">
                                         <option value="">--Selectionner--</option>
-                                        @foreach($users as $usr)
-                                            <option value="{{ $usr->name }}"> {{ $usr->name }} </option>
+                                        @foreach($parrains as $usr)
+                                            @if($usr->name != 'AJSD' && $usr->name != $user->name)
+                                                <option value="{{ $usr->name }}"> {{ $usr->name }} </option>
+                                            @endif
                                         @endforeach
                                     </select>
                                     <x-error field="parrain"/>
                                 </div>
                             </div>
 
-                            <div class="col-md-4">
+                            <div class="col-sm-12 col-md-12">
                                 <div class="mb-3">
                                     <label for="telephone" class="form-label">telephone *</label>
                                     <input class="form-control @error('telephone') is-invalid @enderror"
@@ -46,7 +58,8 @@
                                     <x-error field="telephone"/>
                                 </div>
                             </div>
-                            <div class="col-sm-6 col-md-5">
+
+                            <div class="col-sm-12 col-md-12">
                                 <div class="mb-3">
                                     <label for="cni" class="form-label">CNI *</label>
                                     <input class="form-control @error('cni') is-invalid @enderror"
@@ -55,7 +68,8 @@
                                     <x-error field="cni"/>
                                 </div>
                             </div>
-                            <div class="col-sm-6 col-md-3">
+
+                            <div class="col-sm-12 col-md-12">
                                 <div class="mb-3">
                                     <label for="sexe" class="form-label">Sexe *</label>
                                     <select class="form-control btn-square @error('sexe') is-invalid @enderror"
@@ -69,13 +83,14 @@
                             </div>
 
                         </div>
+
                     </div>
                     <div class="card-footer text-end">
-                        <button class="btn btn-primary" type="submit">Modifier le membre</button>
+                        <button class="btn btn-primary" type="submit">Envoyer</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 </div>
-<!-- Container-fluid Ends-->
+<!-- End modal Modification membre -->
