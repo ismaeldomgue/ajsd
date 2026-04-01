@@ -7,7 +7,7 @@ return new class extends Migration {
     public function up(): void
     {
         DB::table('configurations')->insertOrIgnore([
-            'cle' => 'bs_plafond_eligibilite',
+            'cle' => 'plafond_eligibilite',
             'valeur' => '50000',
             'lib' => 'Plafond d\'éligibilité (avoirs min. du membre en FCFA)',
         ]);
@@ -15,6 +15,6 @@ return new class extends Migration {
 
     public function down(): void
     {
-        DB::table('configurations')->where('cle', 'bs_plafond_eligibilite')->delete();
+        DB::table('configurations')->where('cle', 'plafond_eligibilite')->delete();
     }
 };

@@ -122,10 +122,38 @@
                         </a>
                         <ul class="sidebar-submenu">
                             <li>
-                                <a href="{{ route('banque-scolaire.index') }}">Vue d'ensemble</a>
+                                <a href="{{ route('banque-scolaire.index') }}">Tableau de bord</a>
+                            </li>
+                            <li>
+                                <a href="{{ route('banque-scolaire.cotisations') }}">Cotisations</a>
                             </li>
                             <li>
                                 <a href="{{ route('prets-bs.index') }}">Prêts</a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    {{-- Banque Annuelle --}}
+                    <li class="sidebar-list">
+                        <i class="fa fa-thumb-tack"></i>
+                        <a class="sidebar-link sidebar-title" href="#">
+                            <svg class="stroke-icon">
+                                <use href="{{ asset('assets/svg/icon-sprite.svg#stroke-ecommerce') }}"></use>
+                            </svg>
+                            <svg class="fill-icon">
+                                <use href="{{ asset('assets/svg/icon-sprite.svg#fill-ecommerce') }}"></use>
+                            </svg>
+                            <span>Banque Annuelle</span>
+                        </a>
+                        <ul class="sidebar-submenu">
+                            <li>
+                                <a href="{{ route('banque-annuelle.index') }}">Tableau de bord</a>
+                            </li>
+                            <li>
+                                <a href="{{ route('banque-annuelle.cotisations') }}">Cotisations</a>
+                            </li>
+                            <li>
+                                <a href="{{ route('prets-ba.index') }}">Prêts</a>
                             </li>
                         </ul>
                     </li>

@@ -20,6 +20,7 @@ class Pret extends Model
         'montant_rembourse', 'solde_restant',
         'taux', 'date_octroi', 'date_echeance',
         'garanties', 'observations', 'statut',
+        'derogation', 'motif_derogation',
     ];
 
     public function user(): BelongsTo
@@ -58,8 +59,9 @@ class Pret extends Model
     protected function casts(): array
     {
         return [
-            'date_octroi' => 'date',
+            'date_octroi'   => 'date',
             'date_echeance' => 'date',
+            'derogation'    => 'boolean',
             'montant' => 'decimal:2',
             'interets' => 'decimal:2',
             'montant_du' => 'decimal:2',

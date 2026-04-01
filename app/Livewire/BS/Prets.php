@@ -54,14 +54,19 @@ class Prets extends Component
     public bool $eligible = false;
     public ?string $nomMembre = null;
 
+    // ── Dérogation ──
+    public bool $derogationPossible = false;
+    public bool $derogation = false;
+    public string $motif_derogation = '';
+
     public function mount(): void
     {
         $this->seance = Seance::where('statut', true)->first();
         $this->users = User::orderBy('name')->with('comptes.type')->get();
-        $this->tauxConfig = (float)Configuration::get('bs_taux_interet', 10);
-        $this->plafondEligibilite = (float)Configuration::get('bs_plafond_eligibilite', 50000);
+        $this->tauxConfig = (float)Configuration::get('bs_taux_interet', 5);
         $this->date_octroi = (!$this->seance) ? Carbon::today()->format('Y-m-d') : Carbon::parse($this->seance->date_seance)->format('Y-m-d');
         $this->date_echeance = $this->prochainDimancheValide(Carbon::parse($this->date_octroi)->addMonth())->format('Y-m-d');
+        $this->plafondEligibilite = (float)Configuration::get('plafond_eligibilite', 50000);
         $this->chargerPrets();
     }
 
@@ -118,6 +123,7 @@ class Prets extends Component
         $this->montantDuPreview = 0;
         $this->eligibiliteMsg = null;
         $this->eligible = false;
+        $this->derogationPossible = false;
 
         if (!$this->seance) {
             $this->eligibiliteMsg = 'Aucune séance ouverte.';
@@ -136,16 +142,22 @@ class Prets extends Component
         $this->interetsPreview = round($montant * $this->tauxConfig / 100, 2);
         $this->montantDuPreview = $montant + $this->interetsPreview;
 
-        // ── 2. Vérification éligibilité membre ──
+        // ── 2. Vérification éligibilité membre (dérogeable) ──
         $avoirsMembre = $user->comptes->sum('sde') + $this->plafondEligibilite;
         if ($avoirsMembre < $montant) {
             $this->eligibiliteMsg = 'Avoirs insuffisants : '
                 . number_format($avoirsMembre, 0, ',', ' ')
                 . ' FCFA (min requis : ' . number_format($montant, 0, ',', ' ') . ' FCFA)';
+            $this->derogationPossible = true;
+            // La dérogation déjà saisie est préservée
             return;
         }
 
-        // ── 3. Vérification solde compte AJSD ──
+        // Le membre est éligible sur les avoirs : on efface toute dérogation en cours
+        $this->derogation = false;
+        $this->motif_derogation = '';
+
+        // ── 3. Vérification solde compte AJSD (non dérogeable) ──
         $compteAjsd = $this->getCompteAjsd();
         if (!$compteAjsd || $compteAjsd->sde < $montant) {
             $this->eligibiliteMsg = 'Solde AJSD insuffisant : '
@@ -154,14 +166,14 @@ class Prets extends Component
             return;
         }
 
-        // ── 4. Vérifier prêt en cours ──
-        $pretEnCours = Pret::where('user_id', $this->user_id)
-            ->whereIn('statut', [/*'en_cours', */ 'en_retard'])
+        // ── 4. Vérifier prêt en retard (non dérogeable) ──
+        $pretEnRetard = Pret::where('user_id', $this->user_id)
+            ->where('statut', 'en_retard')
             ->first();
 
-        if ($pretEnCours) {
+        if ($pretEnRetard) {
             $this->eligibiliteMsg = 'Ce membre a déjà un prêt en retard (solde restant : '
-                . number_format($pretEnCours->solde_restant, 0, ',', ' ') . ' FCFA).';
+                . number_format($pretEnRetard->solde_restant, 0, ',', ' ') . ' FCFA).';
             return;
         }
 
@@ -226,20 +238,37 @@ class Prets extends Component
             return;
         }
 
-        $validated = $this->validate([
+        $rules = [
             'user_id' => ['required', 'integer', 'exists:users,id'],
             'montant' => ['required', 'numeric', 'min:1'],
             'date_octroi' => ['required', 'date'],
             'date_echeance' => ['required', 'date', 'after:date_octroi'],
             'garanties' => ['nullable', 'string', 'max:500'],
             'observations' => ['nullable', 'string', 'max:500'],
-        ]);
+        ];
+        if ($this->derogation) {
+            $rules['motif_derogation'] = ['required', 'string', 'min:5', 'max:500'];
+        }
+        $this->validate($rules);
 
-        // Re-vérifier éligibilité serveur (sécurité)
-        $this->calculerPreview();
-        if (!$this->eligible) {
-            $this->addError('user_id', $this->eligibiliteMsg);
-            return;
+        // ── Re-vérification serveur (sécurité) ──
+        if ($this->derogation) {
+            // Contrôles non dérogeables uniquement : AJSD + prêt en retard
+            $compteAjsdCheck = $this->getCompteAjsd();
+            if (!$compteAjsdCheck || $compteAjsdCheck->sde < (float)$this->montant) {
+                $this->addError('user_id', 'Solde AJSD insuffisant, dérogation impossible.');
+                return;
+            }
+            if (Pret::where('user_id', $this->user_id)->where('statut', 'en_retard')->exists()) {
+                $this->addError('user_id', 'Prêt en retard existant, dérogation impossible.');
+                return;
+            }
+        } else {
+            $this->calculerPreview();
+            if (!$this->eligible) {
+                $this->addError('user_id', $this->eligibiliteMsg);
+                return;
+            }
         }
 
         $montant = (float)$this->montant;
@@ -266,6 +295,8 @@ class Prets extends Component
             'garanties' => $this->garanties,
             'observations' => $this->observations,
             'statut' => 'en_cours',
+            'derogation' => $this->derogation,
+            'motif_derogation' => $this->derogation ? $this->motif_derogation : null,
         ]);
 
         // ── 2. Mouvement histories membre (BS-V : vendu/prêté) ──
@@ -316,7 +347,9 @@ class Prets extends Component
 
     protected function resetFormOctroi(): void
     {
-        $this->reset(['user_id', 'montant', 'date_echeance', 'garanties', 'observations']);
+        $this->reset(['user_id', 'montant', 'date_echeance', 'garanties', 'observations',
+            'derogation', 'motif_derogation']);
+        $this->derogationPossible = false;
         $this->interetsPreview = $this->montantDuPreview = 0;
         $this->eligibiliteMsg = null;
         $this->eligible = false;
@@ -473,7 +506,7 @@ class Prets extends Component
     // ACTION : Modifier un prêt (sans versement)
     // ────────────────────────────────────────────
 
-    private function getNomMembre(Pret $pret)
+    private function getNomMembre(Pret $pret): string
     {
         $user = User::where('id', $pret->user_id)->first();
         return Str::afterLast($user->name, ' ');

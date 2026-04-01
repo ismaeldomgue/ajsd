@@ -162,6 +162,10 @@
                                             };
                                         @endphp
                                         <span class="badge badge-statut {{ $badgeClass }}">{{ $badgeLabel }}</span>
+                                        @if($pret->derogation)
+                                            <span class="badge badge-statut bg-warning text-dark ms-1"
+                                                  title="{{ $pret->motif_derogation }}">Dérogation</span>
+                                        @endif
                                     </td>
                                     <td class="d-flex flex-wrap gap-1">
                                         @if(in_array($pret->statut, ['en_cours', 'en_retard']))
@@ -190,7 +194,7 @@
                                                 <i class="fa fa-trash"></i>
                                             </button>
                                         @endif
-                                            
+
                                         @if($pret->statut === 'en_retard')
                                             <button class="btn btn-sm btn-primary"
                                                     wire:click="renouveler({{ $pret->id }})"
@@ -288,27 +292,62 @@
                                                 <div class="d-flex justify-content-between flex-wrap gap-2">
                                                     <div>
                                                         <div class="text-muted mb-1">Taux appliqué</div>
-                                                        <strong>{{ $tauxConfig }} %</strong>
+                                                        <strong class="text-secondary">{{ $tauxConfig }} %</strong>
                                                     </div>
                                                     <div>
                                                         <div class="text-muted mb-1">Intérêts</div>
-                                                        <strong>{{ number_format($interetsPreview, 0, ',', ' ') }}
+                                                        <strong
+                                                            class="text-secondary">{{ number_format($interetsPreview, 0, ',', ' ') }}
                                                             FCFA</strong>
                                                     </div>
                                                     <div>
                                                         <div class="text-muted mb-1">Total dû</div>
-                                                        <strong>{{ number_format($montantDuPreview, 0, ',', ' ') }}
+                                                        <strong
+                                                            class="text-secondary">{{ number_format($montantDuPreview, 0, ',', ' ') }}
                                                             FCFA</strong>
                                                     </div>
                                                     <div class="d-flex align-items-center">
-                                                <span
-                                                    class="{{ $eligible ? 'text-success' : 'text-danger' }} fw-semibold">
-                                                    {{ $eligibiliteMsg }}
-                                                </span>
+                                                        <span
+                                                            class="{{ $eligible ? 'text-success' : 'text-danger' }} fw-semibold">
+                                                            {{ $eligibiliteMsg }}
+                                                        </span>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
+
+                                        {{-- ── Section dérogation (avoirs insuffisants uniquement) ── --}}
+                                        @if($derogationPossible && !$eligible)
+                                            <div class="col-12">
+                                                <div class="preview-box"
+                                                     style="border-color:#f59e0b;background:#fffbeb;">
+                                                    <div class="form-check mb-0">
+                                                        <input class="form-check-input" type="checkbox"
+                                                               wire:model.live="derogation" id="checkDerogation">
+                                                        <label
+                                                            class="form-check-label fw-semibold text-secondary"
+                                                            for="checkDerogation">
+                                                            Dérogation accordée par le bureau
+                                                        </label>
+                                                    </div>
+                                                    @if($derogation)
+                                                        <div class="mt-2">
+                                                            <label class="form-label mb-1">
+                                                                Motif <span class="text-danger">*</span>
+                                                                <small class="text-muted">(décision, date,
+                                                                    signataire…)</small>
+                                                            </label>
+                                                            <input type="text" wire:model="motif_derogation"
+                                                                   class="form-control @error('motif_derogation') is-invalid @enderror"
+                                                                   placeholder="Ex : Décision du bureau du 30/03/2026 — cas social">
+                                                            @error('motif_derogation')
+                                                            <div class="invalid-feedback">{{ $message }}</div>
+                                                            @enderror
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        @endif
                                     @endif
 
                                 </div>
@@ -317,7 +356,7 @@
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
                             <button type="submit" form="formOctroi" class="btn btn-primary"
-                                    @if(!$eligible) disabled @endif>
+                                    @if(!$eligible && !($derogationPossible && $derogation)) disabled @endif>
                             <span wire:loading wire:target="octroyer"
                                   class="spinner-border spinner-border-sm me-1"></span>
                                 Octroyer le prêt

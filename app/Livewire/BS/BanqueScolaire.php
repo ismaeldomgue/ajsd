@@ -103,7 +103,7 @@ class BanqueScolaire extends Component
         );
 
         $this->montants = [];
-        $this->redirect(route('banque-scolaire.index', absolute: false), navigate: false);
+        $this->redirect(route('banque-scolaire.cotisations', absolute: false), navigate: false);
     }
 
     /**

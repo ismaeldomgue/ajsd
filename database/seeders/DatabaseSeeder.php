@@ -36,8 +36,8 @@ class DatabaseSeeder extends Seeder
 
         }
 
-        DB::table('configurations')->insert(['cle' => 'bs_taux_interet',        'valeur' => '10',    'lib' => 'Taux intérêt BS (%)']);
-        DB::table('configurations')->insert(['cle' => 'bs_plafond_eligibilite', 'valeur' => '50000', 'lib' => 'Plafond d\'éligibilité BS (avoirs min. du membre en FCFA)']);
+        DB::table('configurations')->insert(['cle' => 'bs_taux_interet', 'valeur' => '10', 'lib' => 'Taux intérêt BS (%)']);
+        //DB::table('configurations')->insert(['cle' => 'plafond_eligibilite', 'valeur' => '50000', 'lib' => 'Plafond d\'éligibilité BS (avoirs min. du membre en FCFA)']);
         // User::factory(10)->create();
         //User::factory()->create(['name' => 'Test User', 'email' => 'test@example.com']);
     }
